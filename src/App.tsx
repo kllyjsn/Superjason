@@ -635,7 +635,7 @@ function StatsScreen() {
 }
 
 // ─── Settings Panel ──────────────────────────────────────────────────
-function SettingsPanel({ onClose }: { onClose: () => void }) {
+function SettingsPanel({ onClose, onProgressChange }: { onClose: () => void; onProgressChange: () => void }) {
   const { progress, resetProgress, setStartDate } = useProgress();
   const [confirmReset, setConfirmReset] = useState(false);
 
@@ -667,7 +667,7 @@ function SettingsPanel({ onClose }: { onClose: () => void }) {
             <input
               type="date"
               value={progress.startDate}
-              onChange={e => setStartDate(e.target.value)}
+              onChange={e => { setStartDate(e.target.value); onProgressChange(); }}
               className="w-full bg-forge rounded-lg border border-forge-lighter px-3 py-2 text-sm text-steel-light"
             />
           </div>
@@ -677,7 +677,7 @@ function SettingsPanel({ onClose }: { onClose: () => void }) {
               <div className="space-y-2">
                 <p className="text-sm text-flame">Are you sure? This will erase all progress.</p>
                 <div className="flex gap-2">
-                  <button onClick={() => { resetProgress(); onClose(); }} className="flex-1 py-2 bg-flame/20 text-flame rounded-lg text-sm font-medium">
+                  <button onClick={() => { resetProgress(); onProgressChange(); onClose(); }} className="flex-1 py-2 bg-flame/20 text-flame rounded-lg text-sm font-medium">
                     Yes, Reset Everything
                   </button>
                   <button onClick={() => setConfirmReset(false)} className="flex-1 py-2 bg-forge-lighter text-steel-light rounded-lg text-sm font-medium">
@@ -702,6 +702,7 @@ export default function App() {
   const [tab, setTab] = useState<Tab>('today');
   const [selectedDay, setSelectedDay] = useState<number | null>(null);
   const [showSettings, setShowSettings] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   const handleSelectDay = useCallback((day: number) => {
     setSelectedDay(day);
@@ -719,19 +720,19 @@ export default function App() {
       <div className="flex-1 overflow-y-auto">
         <AnimatePresence mode="wait">
           {tab === 'workout' && selectedDay !== null ? (
-            <motion.div key="workout" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}>
+            <motion.div key={`workout-${refreshKey}`} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}>
               <WorkoutScreen day={selectedDay} onBack={handleBack} />
             </motion.div>
           ) : tab === 'today' ? (
-            <motion.div key="today" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <motion.div key={`today-${refreshKey}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
               <TodayScreen onSelectDay={handleSelectDay} />
             </motion.div>
           ) : tab === 'program' ? (
-            <motion.div key="program" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <motion.div key={`program-${refreshKey}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
               <ProgramScreen onSelectDay={handleSelectDay} />
             </motion.div>
           ) : (
-            <motion.div key="stats" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <motion.div key={`stats-${refreshKey}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
               <StatsScreen />
             </motion.div>
           )}
@@ -772,7 +773,7 @@ export default function App() {
 
       {/* Settings Panel */}
       <AnimatePresence>
-        {showSettings && <SettingsPanel onClose={() => setShowSettings(false)} />}
+        {showSettings && <SettingsPanel onClose={() => setShowSettings(false)} onProgressChange={() => setRefreshKey(k => k + 1)} />}
       </AnimatePresence>
     </div>
   );

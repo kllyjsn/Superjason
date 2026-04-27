@@ -1,1 +1,6 @@
-node_modules\ndist\ndist-ssr\n*.local\n.env\n.DS_Store
+node_modules
+dist
+dist-ssr
+*.local
+.env
+.DS_Store

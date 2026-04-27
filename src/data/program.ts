@@ -597,7 +597,7 @@ const program: WorkoutDay[] = [
     coachNote: 'Phase 3 — peak performance. The snatch is the most athletic KB move. Earn each rep.',
   },
   {
-    day: 44, name: 'Row Sprint Day', phase: 2, focus: 'rowing',
+    day: 44, name: 'Row Sprint Day', phase: 3, focus: 'rowing',
     warmup: rowWarmup,
     exercises: [
       { name: '500m Row', category: 'rowing', sets: 6, rest: '75s', notes: 'All-out effort. Beat your best 500m time!' },
